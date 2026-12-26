@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPM Donat — Car Parking Multiplayer</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --success: #22c55e;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.16), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, var(--accent), #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .hero {
+      text-align: center;
+      padding: 46px 16px 32px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 620px;
+      margin: 0 auto 24px;
+      font-size: 1rem;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+
+    .filter-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 18px;
+      margin-bottom: 42px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      width: fit-content;
+      font-weight: 600;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      margin-top: 4px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .price {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-title {
+      font-size: 1.4rem;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 42px;
+    }
+
+    .step-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      width: 32px;
+      height: 32px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .faq {
+      max-width: 760px;
+      margin: 0 auto 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .faq details {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+
+    .faq summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .faq p {
+      color: var(--muted);
+      margin-top: 8px;
+      font-size: 0.92rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 20px 0 36px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #111827;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      outline: none;
+    }
+
+    .form-group select option {
+      background: #111827;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.88rem;
+    }
+
+    .status {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--warning);
+    }
+
+    .empty-msg {
+      color: var(--muted);
+      text-align: center;
+      padding: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">CPM 1 DONAT</div>
+      <div class="header-actions">
+        <button class="btn btn-glass" onclick="openHistory()">Buyurtmalarim (<span id="orderCount">0</span>)</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1>Car Parking Multiplayer 1 uchun tezkor donat</h1>
+      <p>Tangalar, pullar, tyuning mashinalar va VIP xizmatlar. O‘yin ID raqamingizni kiriting va bir necha daqiqada buyurtma bering.</p>
+    </section>
+
+    <div class="filters" id="filters">
+      <button class="filter-btn active" data-cat="Barchasi">Barchasi</button>
+      <button class="filter-btn" data-cat="Tangalar (Coin)">Tangalar (Coin)</button>
+      <button class="filter-btn" data-cat="Pul (Money)">Pul (Money)</button>
+      <button class="filter-btn" data-cat="Tyuning mashinalar">Tyuning mashinalar</button>
+      <button class="filter-btn" data-cat="VIP paketlar">VIP paketlar</button>
+      <button class="filter-btn" data-cat="Akkaunt xizmatlari">Akkaunt xizmatlari</button>
+    </div>
+
+    <section class="grid" id="productGrid"></section>
+
+    <h2 class="section-title">Qanday ishlaydi?</h2>
+    <section class="steps">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3>Paketni tanlang</h3>
+        <p>O‘zingizga kerakli coin, pul, mashina yoki VIP xizmatni tanlab «Buyurtma berish» tugmasini bosing.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3>CPM ID va to‘lov</h3>
+        <p>O‘yin ichidagi ID raqamingizni va to‘lov usulini (Click, Payme, Uzcard / Humo) belgilang.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3>Tasdiqlash</h3>
+        <p>Buyurtmangiz «Buyurtmalarim» bo‘limida saqlanadi va to‘lovdan so‘ng tezda bajariladi.</p>
+      </div>
+    </section>
+
+    <h2 class="section-title">Ko‘p beriladigan savollar</h2>
+    <section class="faq">
+      <details>
+        <summary>Buyurtma qancha vaqtda tushadi?</summary>
+        <p>Odatda to‘lov tasdiqlangach 5–15 daqiqa ichida amalga oshiriladi.</p>
+      </details>
+      <details>
+        <summary>Akkaunt xavfsizligi kafolatlanadimi?</summary>
+        <p>Oddiy pul yoki mashina o‘tkazmalari uchun parol shart emas, faqat CPM ID kerak bo‘ladi.</p>
+      </details>
+      <details>
+        <summary>Qaysi to‘lov turlari ishlaydi?</summary>
+        <p>Click, Payme hamda Uzcard / Humo kartalari orqali to‘lov qilish mumkin.</p>
+      </details>
+    </section>
+
+    <footer>
+      © 2026 CPM 1 Donat. Barcha huquqlar himoyalangan.
+    </footer>
+  </div>
+
+  <!-- Order Modal -->
+  <div class="modal-backdrop" id="orderModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Buyurtma berish</h3>
+        <button class="close-btn" onclick="closeModal('orderModal')">&times;</button>
+      </div>
+      <form id="orderForm">
+        <div class="form-group">
+          <label>Tanlangan xizmat</label>
+          <input type="text" id="selectedItem" readonly />
+        </div>
+        <div class="form-group">
+          <label>Narxi</label>
+          <input type="text" id="selectedPrice" readonly />
+        </div>
+        <div class="form-group">
+          <label>CPM ID raqamingiz</label>
+          <input type="text" id="cpmId" placeholder="Masalan: AB123456" required />
+        </div>
+        <div class="form-group">
+          <label>Telegram username (aloqa uchun)</label>
+          <input type="text" id="tgUser" placeholder="@username" required />
+        </div>
+        <div class="form-group">
+          <label>To‘lov usuli</label>
+          <select id="payMethod">
+            <option value="Click">Click</option>
+            <option value="Payme">Payme</option>
+            <option value="Uzcard / Humo">Uzcard / Humo</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Buyurtmani tasdiqlash</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Buyurtmalar tarixi</h3>
+        <button class="close-btn" onclick="closeModal('historyModal')">&times;</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      { id: 1, category: 'Tangalar (Coin)', title: '10 000 Coin', desc: 'Tezkor hisobga o‘tkazish', price: '15 000 so‘m' },
+      { id: 2, category: 'Tangalar (Coin)', title: '30 000 Coin', desc: 'Mashina va kiyimlar uchun optimal', price: '35 000 so‘m' },
+      { id: 3, category: 'Pul (Money)', title: '50 000 000 Money', desc: 'Istalgan mashina xaridi uchun', price: '10 000 so‘m' },
+      { id: 4, category: 'Tyuning mashinalar', title: 'BMW M5 F90 (1695 HP)', desc: 'To‘liq tyuning + vinyl dizayn', price: '25 000 so‘m' },
+      { id: 5, category: 'Tyuning mashinalar', title: 'Mercedes-Benz CLS 63 AMG', desc: 'Chiroyli drift sozlamasi bilan', price: '25 000 so‘m' },
+      { id: 6, category: 'VIP paketlar', title: 'King Rank + 50M Money', desc: 'Profil uchun maxsus VIP to‘plam', price: '40 000 so‘m' },
+      { id: 7, category: 'Akkaunt xizmatlari', title: 'W16 dvigatel ochish', desc: 'Barcha mashinalar uchun tezlashtirish', price: '20 000 so‘m' },
+      { id: 8, category: 'Akkaunt xizmatlari', title: 'Shaxsiy vinyl buyurtma', desc: 'Sizning didingizga mos dizayn', price: '30 000 so‘m' }
+    ];
+
+    let activeCategory = 'Barchasi';
+    const STORAGE_KEY = 'cpm_donat_orders';
+
+    function getOrders() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
+
+    function saveOrders(orders) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+      document.getElementById('orderCount').textContent = orders.length;
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      const filtered = activeCategory === 'Barchasi'
+        ? products
+        : products.filter(p => p.category === activeCategory);
+
+      grid.innerHTML = filtered.map(p => `
+        <div class="card">
+          <div>
+            <span class="badge">${p.category}</span>
+            <h3>${p.title}</h3>
+            <p>${p.desc}</p>
+          </div>
+          <div>
+            <div class="price" style="margin-bottom: 10px;">${p.price}</div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="openOrder(${p.id})">Buyurtma berish</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCategory = btn.dataset.cat;
+        renderProducts();
+      });
+    });
+
+    function openOrder(id) {
+      const item = products.find(p => p.id === id);
+      if (!item) return;
+      document.getElementById('selectedItem').value = item.title;
+      document.getElementById('selectedPrice').value = item.price;
+      document.getElementById('orderModal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    document.getElementById('orderForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const orders = getOrders();
+      orders.unshift({
+        item: document.getElementById('selectedItem').value,
+        price: document.getElementById('selectedPrice').value,
+        cpmId: document.getElementById('cpmId').value.trim(),
+        tg: document.getElementById('tgUser').value.trim(),
+        pay: document.getElementById('payMethod').value,
+        date: new Date().toLocaleString('uz-UZ'),
+        status: 'Kutilmoqda'
+      });
+      saveOrders(orders);
+      this.reset();
+      closeModal('orderModal');
+      openHistory();
+    });
+
+    function openHistory() {
+      const list = document.getElementById('historyList');
+      const orders = getOrders();
+      if (!orders.length) {
+        list.innerHTML = '<div class="empty-msg">Hozircha buyurtmalar yo‘q.</div>';
+      } else {
+        list.innerHTML = orders.map(o => `
+          <div class="history-item">
+            <strong>${o.item}</strong> — ${o.price}<br />
+            CPM ID: <code>${o.cpmId}</code> | To‘lov: ${o.pay}<br />
+            Telegram: ${o.tg} | ${o.date}<br />
+            <span class="status">${o.status}</span>
+          </div>
+        `).join('');
+      }
+      document.getElementById('historyModal').classList.add('open');
+    }
+
+    saveOrders(getOrders());
+    renderProducts();
+  </script>
+</body>
+</html>
